@@ -2039,5 +2039,11 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
+<!-- Seam rotating orbit rings -->
+<style>
+#orbit svg.rings{animation:ringSpin 46s linear infinite;transform-origin:50% 50%}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#orbit svg.rings{animation:none}}
+</style>
 </body>
 </html>
