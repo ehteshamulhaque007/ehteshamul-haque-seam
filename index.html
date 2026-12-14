@@ -1870,5 +1870,75 @@ function next(){activate((cur+1)%skills.length,false)}
 activate(0,false);timer=setInterval(next,3400);
 })();
 </script>
+<!-- Seam stage-tour animation beside orbit (original content) -->
+<style>
+#animRow{display:flex;gap:34px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#animRow #orbitWrap{margin:0;flex:1 1 420px;max-width:520px}
+#orbit{width:min(84vw,460px);height:min(84vw,460px)}
+#stageWrap{flex:1 1 420px;max-width:520px;text-align:center;animation:heroIn 1s cubic-bezier(.16,1,.3,1) .55s both}
+#stageWrap .orbit-title{font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:13px;color:#5b6b7f;margin-bottom:8px}
+#stageScene{position:relative;height:min(84vw,460px);border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#101c2e,#16283f 55%,#1d3a5f);box-shadow:0 24px 54px rgba(22,40,63,.35)}
+#stageScene .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.13) 1px,transparent 1px);background-size:38px 38px;transform:perspective(600px) rotateX(38deg) scale(1.6);transform-origin:bottom;opacity:.55}
+#spot{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.5),rgba(29,111,224,.18) 55%,transparent 72%);transform:translate(-50%,-50%);transition:left 1s cubic-bezier(.16,1,.3,1),top 1s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.station{position:absolute;transform:translate(-50%,-50%);text-align:center;transition:all .6s cubic-bezier(.16,1,.3,1);opacity:.45}
+.station .pin{width:34px;height:34px;margin:0 auto;border-radius:10px;background:#fff;color:#16283f;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .5s}
+.station .lbl{margin-top:7px;color:#dbeafe;font-weight:800;font-size:12.5px;letter-spacing:.04em}
+.station.active{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+.station.active .pin{background:#1d6fe0;color:#fff;box-shadow:0 12px 30px rgba(56,189,248,.65)}
+#stagePills{display:flex;gap:8px;margin-top:16px}
+.stage-pill{flex:1;position:relative;overflow:hidden;padding:10px 4px;border-radius:12px;border:1.5px solid rgba(91,107,127,.4);background:transparent;color:inherit;font-weight:800;font-size:12px;cursor:pointer;transition:all .4s}
+.stage-pill.active{border-color:#38bdf8;background:rgba(29,111,224,.14)}
+.stage-pill .fill{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#1d6fe0,#38bdf8)}
+.stage-pill.active .fill{animation:stageFill 4.2s linear forwards}
+@keyframes stageFill{from{width:0}to{width:100%}}
+#stageCaption{min-height:28px;margin-top:12px;font-size:16.5px;font-weight:600;transition:opacity .35s}
+#stageCaption b{color:#1d6fe0}
+@media (prefers-reduced-motion:reduce){#stageWrap{animation:none}.stage-pill.active .fill{animation:none;width:100%}}
+</style>
+<script>
+(function(){
+var orbitWrap=document.getElementById("orbitWrap");if(!orbitWrap)return;
+var stages=[
+ {t:"Brief",x:18,y:30,c:"<b>1 · Brief</b> — I listen first: goal, audience, deadline."},
+ {t:"Script",x:38,y:62,c:"<b>2 · Script</b> — hook and story planned before editing."},
+ {t:"Edit",x:58,y:32,c:"<b>3 · Edit</b> — fast cuts, clean pacing, retention first."},
+ {t:"Motion",x:76,y:64,c:"<b>4 · Motion</b> — typography, graphics and sound design."},
+ {t:"Deliver",x:88,y:30,c:"<b>5 · Deliver</b> — premium quality, on time, every time."}
+];
+var row=document.createElement("div");row.id="animRow";
+orbitWrap.parentNode.insertBefore(row,orbitWrap);row.appendChild(orbitWrap);
+var sw=document.createElement("div");sw.id="stageWrap";
+sw.innerHTML='<div class="orbit-title">How I work — guided tour</div>'+
+ '<div id="stageScene"><div class="grid"></div><div id="spot"></div></div>'+
+ '<div id="stagePills"></div><div id="stageCaption"></div>';
+row.appendChild(sw);
+var scene=document.getElementById("stageScene"),spot=document.getElementById("spot"),
+    pillsBox=document.getElementById("stagePills"),cap=document.getElementById("stageCaption");
+var stations=stages.map(function(s,i){
+ var d=document.createElement("div");d.className="station";
+ d.style.left=s.x+"%";d.style.top=s.y+"%";
+ d.innerHTML='<div class="pin">'+(i+1)+'</div><div class="lbl">'+s.t+"</div>";
+ d.addEventListener("click",function(){activate(i,true)});
+ scene.appendChild(d);return d;
+});
+var pills=stages.map(function(s,i){
+ var b=document.createElement("button");b.type="button";b.className="stage-pill";
+ b.innerHTML=(i+1)+" "+s.t+'<span class="fill"></span>';
+ b.addEventListener("click",function(){activate(i,true)});
+ pillsBox.appendChild(b);return b;
+});
+var cur=-1,timer=null;
+function activate(idx,manual){
+ cur=idx;
+ stations.forEach(function(d,i){d.classList.toggle("active",i===idx)});
+ pills.forEach(function(p,i){p.classList.remove("active");void p.offsetWidth;p.classList.toggle("active",i===idx)});
+ spot.style.left=stages[idx].x+"%";spot.style.top=stages[idx].y+"%";
+ cap.style.opacity=0;
+ setTimeout(function(){cap.innerHTML=stages[idx].c;cap.style.opacity=1},180);
+ clearInterval(timer);timer=setInterval(function(){activate((cur+1)%stages.length,false)},4200);
+}
+activate(0,false);
+})();
+</script>
 </body>
 </html>
