@@ -2070,5 +2070,89 @@ requestAnimationFrame(frame);
  .stage-pill{padding:8px 4px;font-size:11.5px}
 }
 </style>
+<!-- alive-mascot:start (Rossark motion principles: calm idle, blink, gaze, follow-through, reduced-motion safe) -->
+<style>
+#seamMascot{position:fixed;left:16px;bottom:16px;z-index:60;width:76px;height:88px;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 14px 26px rgba(10,40,90,.35))}
+#seamMascot svg{width:100%;height:100%;overflow:visible}
+#seamMascot .bubble{position:absolute;left:70px;bottom:58px;white-space:nowrap;background:#fff;color:#0b1b33;font:700 13px Roboto,sans-serif;padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 10px 26px rgba(10,40,90,.22);opacity:0;transform:translateY(6px) scale(.94);transform-origin:bottom left;transition:opacity .35s cubic-bezier(.23,1,.32,1),transform .35s cubic-bezier(.23,1,.32,1);pointer-events:none}
+#seamMascot.show .bubble{opacity:1;transform:none}
+@media(max-width:640px){#seamMascot{width:60px;height:70px;left:10px;bottom:10px}#seamMascot .bubble{left:54px;bottom:46px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#seamMascot .bubble{transition:none}}
+</style>
+<div id="seamMascot" role="button" tabindex="0" aria-label="Seam mascot, say hello">
+  <div class="bubble" id="seamBubble">Hello, I'm Seam 👋</div>
+  <svg viewBox="0 0 100 116" aria-hidden="true">
+    <ellipse id="mShadow" cx="50" cy="108" rx="26" ry="5" fill="rgba(10,40,90,.22)"/>
+    <g id="mBody">
+      <line x1="50" y1="16" x2="50" y2="4" stroke="#1d6fe0" stroke-width="4" stroke-linecap="round"/>
+      <circle id="mAnt" cx="50" cy="5" r="5" fill="#38bdf8"/>
+      <g id="mArmL"><path d="M16 62 Q4 70 7 84" fill="none" stroke="#1d6fe0" stroke-width="9" stroke-linecap="round"/></g>
+      <g id="mArmR"><path d="M84 62 Q96 54 94 40" fill="none" stroke="#1d6fe0" stroke-width="9" stroke-linecap="round"/></g>
+      <rect x="14" y="16" width="72" height="62" rx="20" fill="url(#mGrad)"/>
+      <defs><linearGradient id="mGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d6fe0"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+      <rect x="23" y="27" width="54" height="34" rx="15" fill="#0b1b33"/>
+      <g id="mEyes">
+        <ellipse cx="39" cy="44" rx="6.5" ry="7.5" fill="#fff"/>
+        <ellipse cx="61" cy="44" rx="6.5" ry="7.5" fill="#fff"/>
+        <circle id="mPupL" cx="39" cy="44" r="3.2" fill="#0b1b33"/>
+        <circle id="mPupR" cx="61" cy="44" r="3.2" fill="#0b1b33"/>
+        <rect id="mLidL" x="31" y="35" width="16" height="0" rx="4" fill="#0b1b33"/>
+        <rect id="mLidR" x="53" y="35" width="16" height="0" rx="4" fill="#0b1b33"/>
+      </g>
+      <path id="mMouth" d="M42 68 Q50 74 58 68" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M44 84 L44 98 L58 91 Z" fill="#fff" opacity=".92"/>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var m=document.getElementById('seamMascot'); if(!m) return;
+  var body=document.getElementById('mBody'),shadow=document.getElementById('mShadow'),
+      pupL=document.getElementById('mPupL'),pupR=document.getElementById('mPupR'),
+      lidL=document.getElementById('mLidL'),lidR=document.getElementById('mLidR'),
+      armR=document.getElementById('mArmR'),ant=document.getElementById('mAnt'),
+      bubble=document.getElementById('seamBubble');
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var gx=0,gy=0,tx=0,ty=0,waveUntil=0,lines=["Hello, I'm Seam 👋","Let's make it move 🎬","7+ years of motion ✨"],li=0;
+  addEventListener('pointermove',function(e){
+    var r=m.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1;
+    tx=dx/d*2.6; ty=dy/d*2.0;
+  },{passive:true});
+  function blink(t){
+    var c=t%3400; // blink every ~3.4s: close 110ms, hold 40, reopen 190
+    var h=0;
+    if(c<110)h=c/110*17; else if(c<150)h=17; else if(c<340)h=17*(1-(c-150)/190);
+    lidL.setAttribute('height',h); lidR.setAttribute('height',h);
+  }
+  function frame(t){
+    if(!document.hidden){
+      var breathe=Math.sin(t/2400*Math.PI*2)*1.6;         // calm idle bob
+      var tilt=Math.sin(t/5200*Math.PI*2)*2.2;            // slow head tilt
+      body.setAttribute('transform','translate(0 '+breathe.toFixed(2)+') rotate('+tilt.toFixed(2)+' 50 60)');
+      shadow.setAttribute('rx',(26-breathe*0.7).toFixed(2));
+      ant.setAttribute('r',(5+Math.sin(t/900*Math.PI*2)*0.7).toFixed(2));
+      gx+=(tx-gx)*0.08; gy+=(ty-gy)*0.08;                 // gaze glides, never teleports
+      pupL.setAttribute('cx',39+gx); pupL.setAttribute('cy',44+gy);
+      pupR.setAttribute('cx',61+gx); pupR.setAttribute('cy',44+gy);
+      blink(t);
+      var w=t<waveUntil?Math.sin((waveUntil-t)/90)*22:Math.sin(t/3000*Math.PI*2)*4;
+      armR.setAttribute('transform','rotate('+w.toFixed(2)+' 84 62)'); // follow-through wave
+    }
+    if(!reduced)requestAnimationFrame(frame);
+  }
+  if(!reduced)requestAnimationFrame(frame);
+  function greet(){
+    waveUntil=performance.now()+1400;
+    bubble.textContent=lines[li++%lines.length];
+    m.classList.add('show');
+    clearTimeout(m._bt); m._bt=setTimeout(function(){m.classList.remove('show')},2600);
+  }
+  m.addEventListener('click',greet);
+  m.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();greet();}});
+  setTimeout(greet,1800);
+})();
+</script>
+<!-- alive-mascot:end -->
 </body>
 </html>
